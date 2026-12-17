@@ -60,7 +60,8 @@ async function load(): Promise<void> {
   setStatus('已连接到页面', true);
   try {
     if (typeof tab.id !== 'number') throw new Error('获取标签页失败');
-    const result = await chrome.tabs.sendMessage(tab.id, { type: 'PING' }) as PingResponse | undefined;
+    const result = (await chrome.tabs.sendMessage(tab.id, { type: 'PING' })) as
+      PingResponse | undefined;
     if (!result?.ok) throw new Error('invalid response');
     renderFeatures(result.features || [], result.active || []);
   } catch {
@@ -73,10 +74,13 @@ async function load(): Promise<void> {
   void chrome.tabs.create({ url: 'https://findcdut.libsp.cn/' });
 });
 
-(document.getElementById('reload-page') as HTMLButtonElement).addEventListener('click', async () => {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (typeof tab?.id === 'number') await chrome.tabs.reload(tab.id);
-  window.close();
-});
+(document.getElementById('reload-page') as HTMLButtonElement).addEventListener(
+  'click',
+  async () => {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (typeof tab?.id === 'number') await chrome.tabs.reload(tab.id);
+    window.close();
+  }
+);
 
 void load();

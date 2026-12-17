@@ -6,12 +6,14 @@ import { fileURLToPath } from 'node:url';
 
 const projectRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const extensionPath = resolve(projectRoot, 'dist');
-const executablePath = process.env.DEBUG_BROWSER || [
-  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
-].find(existsSync);
+const executablePath =
+  process.env.DEBUG_BROWSER ||
+  [
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+  ].find(existsSync);
 
 if (!executablePath) throw new Error('未找到 Chrome 或 Edge 可执行文件');
 if (!existsSync(resolve(extensionPath, 'manifest.json'))) {
@@ -19,20 +21,23 @@ if (!existsSync(resolve(extensionPath, 'manifest.json'))) {
 }
 
 const logs = [];
-const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'findcdut-ext-debug-')), {
-  executablePath,
-  headless: false,
-  chromiumSandbox: true,
-  args: [
-    `--disable-extensions-except=${extensionPath}`,
-    `--load-extension=${extensionPath}`,
-    '--enable-unsafe-extension-debugging',
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--start-maximized'
-  ],
-  viewport: null
-});
+const context = await chromium.launchPersistentContext(
+  mkdtempSync(join(tmpdir(), 'findcdut-ext-debug-')),
+  {
+    executablePath,
+    headless: false,
+    chromiumSandbox: true,
+    args: [
+      `--disable-extensions-except=${extensionPath}`,
+      `--load-extension=${extensionPath}`,
+      '--enable-unsafe-extension-debugging',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--start-maximized'
+    ],
+    viewport: null
+  }
+);
 
 const page = context.pages()[0] ?? (await context.newPage());
 page.on('console', (message) => logs.push(`[console.${message.type()}] ${message.text()}`));
@@ -71,12 +76,18 @@ if (state.launcherInjected) {
 const screenshotPath = resolve(projectRoot, 'debug-screenshot.png');
 await page.screenshot({ path: screenshotPath });
 
-console.log(JSON.stringify({
-  state,
-  extensionTargets,
-  serviceWorkers: context.serviceWorkers().map((worker) => worker.url()),
-  screenshotPath,
-  logs: logs.slice(0, 40)
-}, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      state,
+      extensionTargets,
+      serviceWorkers: context.serviceWorkers().map((worker) => worker.url()),
+      screenshotPath,
+      logs: logs.slice(0, 40)
+    },
+    null,
+    2
+  )
+);
 
 await context.close();

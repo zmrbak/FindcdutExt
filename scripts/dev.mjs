@@ -7,12 +7,14 @@ import { fileURLToPath } from 'node:url';
 
 const projectRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const extensionPath = resolve(projectRoot, 'dist');
-const executablePath = process.env.DEBUG_BROWSER || [
-  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
-].find(existsSync);
+const executablePath =
+  process.env.DEBUG_BROWSER ||
+  [
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+  ].find(existsSync);
 
 if (!executablePath) throw new Error('未找到 Edge 或 Chrome 可执行文件');
 
@@ -27,7 +29,9 @@ let reloadTimer;
 let page;
 let popupPage;
 let resolveReady;
-const ready = new Promise((resolve) => { resolveReady = resolve; });
+const ready = new Promise((resolve) => {
+  resolveReady = resolve;
+});
 
 function scheduleReload() {
   clearTimeout(reloadTimer);
@@ -67,8 +71,12 @@ async function shutdown() {
   server.kill();
   process.exit(0);
 }
-process.on('SIGINT', () => { void shutdown(); });
-process.on('SIGTERM', () => { void shutdown(); });
+process.on('SIGINT', () => {
+  void shutdown();
+});
+process.on('SIGTERM', () => {
+  void shutdown();
+});
 
 await ready;
 while (!existsSync(resolve(extensionPath, 'manifest.json'))) {

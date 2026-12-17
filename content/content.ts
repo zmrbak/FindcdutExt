@@ -66,7 +66,10 @@ function setup(): void {
     toastTimer = window.setTimeout(() => toastEl?.classList.remove('fc-ext-show'), 2000);
   }
 
-  function waitForElement<T extends Element = Element>(selector: string, timeout = 10000): Promise<T> {
+  function waitForElement<T extends Element = Element>(
+    selector: string,
+    timeout = 10000
+  ): Promise<T> {
     return new Promise((resolve, reject) => {
       const found = document.querySelector<T>(selector);
       if (found) {
@@ -138,18 +141,25 @@ function setup(): void {
   panel.querySelector<HTMLButtonElement>('.fc-ext-close')!.addEventListener('click', () => {
     panel.classList.add('fc-ext-hidden');
   });
-  panel.querySelector<HTMLButtonElement>('.fc-ext-reload')!.addEventListener('click', () => location.reload());
+  panel
+    .querySelector<HTMLButtonElement>('.fc-ext-reload')!
+    .addEventListener('click', () => location.reload());
 
   function isOwnNode(node: Node): boolean {
-    return node === launcher || node === panel ||
-      (node.nodeType === Node.ELEMENT_NODE && !!(node as Element).closest('.fc-ext-panel, .fc-ext-launcher'));
+    return (
+      node === launcher ||
+      node === panel ||
+      (node.nodeType === Node.ELEMENT_NODE &&
+        !!(node as Element).closest('.fc-ext-panel, .fc-ext-launcher'))
+    );
   }
 
   const observer = new MutationObserver((mutations: MutationRecord[]) => {
-    const relevant = mutations.some((mutation) =>
-      !isOwnNode(mutation.target) &&
-      !Array.from(mutation.addedNodes).some(isOwnNode) &&
-      !Array.from(mutation.removedNodes).some(isOwnNode)
+    const relevant = mutations.some(
+      (mutation) =>
+        !isOwnNode(mutation.target) &&
+        !Array.from(mutation.addedNodes).some(isOwnNode) &&
+        !Array.from(mutation.removedNodes).some(isOwnNode)
     );
     if (!relevant) return;
     window.clearTimeout(debounceTimer);
@@ -162,7 +172,10 @@ function setup(): void {
     attributeFilter: ['class', 'id', 'style']
   });
 
-  const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (changes, areaName) => {
+  const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (
+    changes,
+    areaName
+  ) => {
     if (areaName !== 'sync' || !changes[STORAGE_KEY]) return;
     featureStates = (changes[STORAGE_KEY].newValue as FeatureState) || {};
     syncLauncher();
@@ -172,7 +185,11 @@ function setup(): void {
   };
   chrome.storage.onChanged.addListener(onStorageChanged);
 
-  const onMessage: Parameters<typeof chrome.runtime.onMessage.addListener>[0] = (message: unknown, _sender, sendResponse) => {
+  const onMessage: Parameters<typeof chrome.runtime.onMessage.addListener>[0] = (
+    message: unknown,
+    _sender,
+    sendResponse
+  ) => {
     if (message && typeof message === 'object' && (message as { type?: string }).type === 'PING') {
       const response: PingResponse = {
         ok: true,

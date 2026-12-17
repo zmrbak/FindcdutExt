@@ -9,7 +9,9 @@
     "build": "vite build && node scripts/package.mjs",
     "typecheck": "tsc --noEmit",
     "debug": "node scripts/debug.mjs",
-    "zip": "node scripts/package.mjs"
+    "zip": "node scripts/package.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@crxjs/vite-plugin": "^3.0.0",
@@ -20,6 +22,7 @@
     "esbuild": "^0.28.2",
     "html-minifier-terser": "^7.2.0",
     "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "vite": "^8.4.4"
   }

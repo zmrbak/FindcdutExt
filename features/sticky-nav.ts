@@ -30,15 +30,20 @@ api.register({
       const menu = header.querySelector<HTMLElement>(MENU_SELECTOR);
       const headerRect = header.getBoundingClientRect();
       const menuRect = menu?.getBoundingClientRect();
-      maxShift = menuRect ? Math.round(menuRect.top - headerRect.top) : Math.max(0, header.offsetHeight - 40);
+      maxShift = menuRect
+        ? Math.round(menuRect.top - headerRect.top)
+        : Math.max(0, header.offsetHeight - 40);
 
       const preferred = document.querySelector<HTMLElement>(SCROLLER_SELECTOR);
       const isScrollable = (element: HTMLElement): boolean =>
-        element.scrollHeight > element.clientHeight + 20 && getComputedStyle(element).overflowY === 'auto';
+        element.scrollHeight > element.clientHeight + 20 &&
+        getComputedStyle(element).overflowY === 'auto';
 
-      scroller = preferred && isScrollable(preferred)
-        ? preferred
-        : Array.from(document.querySelectorAll<HTMLElement>('body *')).find(isScrollable) ?? null;
+      scroller =
+        preferred && isScrollable(preferred)
+          ? preferred
+          : (Array.from(document.querySelectorAll<HTMLElement>('body *')).find(isScrollable) ??
+            null);
     }
 
     function applyShift(): void {
