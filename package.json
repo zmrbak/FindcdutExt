@@ -1,6 +1,6 @@
 {
   "name": "findcdut-ext",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.18.0",
@@ -14,8 +14,11 @@
   "devDependencies": {
     "@crxjs/vite-plugin": "^3.0.0",
     "@types/chrome": "^0.1.43",
+    "@types/html-minifier-terser": "^7.0.2",
     "@types/node": "^24.19.5",
     "archiver": "^8.0.0",
+    "esbuild": "^0.28.2",
+    "html-minifier-terser": "^7.2.0",
     "playwright": "^1.66.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.4"

@@ -9,7 +9,8 @@
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
-    "verbatimModuleSyntax": true
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true
   },
   "include": [
     "content/**/*.ts",
@@ -17,6 +18,7 @@
     "popup/**/*.ts",
     "background/**/*.ts",
     "src/**/*.ts",
+    "scripts/**/*.ts",
     "vite.config.ts"
   ]
 }
