@@ -5,6 +5,7 @@ import type { FeatureContext, FeatureState, PingResponse } from '../src/types';
 
 function setup(): void {
   const STORAGE_KEY = 'featureStates';
+  const LAUNCHER_FEATURE_ID = 'page-info';
   let featureStates: FeatureState = {};
   let disposed = false;
   let debounceTimer: number | undefined;
@@ -12,7 +13,6 @@ function setup(): void {
   const style = document.createElement('style');
   style.id = 'fc-ext-style';
   style.textContent = panelCss;
-  (document.head || document.documentElement).appendChild(style);
 
   const launcher = document.createElement('div');
   launcher.className = 'fc-ext-launcher';
@@ -23,8 +23,23 @@ function setup(): void {
   panel.className = 'fc-ext-panel fc-ext-hidden';
   panel.innerHTML = panelHtml;
 
-  (document.body || document.documentElement).appendChild(launcher);
-  (document.body || document.documentElement).appendChild(panel);
+  function syncLauncher(): void {
+    const saved = featureStates[LAUNCHER_FEATURE_ID];
+    const feature = api.features.find((item) => item.id === LAUNCHER_FEATURE_ID);
+    const enabled = typeof saved === 'boolean' ? saved : feature?.enabledByDefault !== false;
+    const mounted = launcher.isConnected;
+
+    if (enabled && !mounted) {
+      (document.head || document.documentElement).appendChild(style);
+      (document.body || document.documentElement).appendChild(launcher);
+      (document.body || document.documentElement).appendChild(panel);
+    } else if (!enabled && mounted) {
+      style.remove();
+      launcher.remove();
+      panel.remove();
+    }
+  }
+  syncLauncher();
 
   function query<T extends Element>(selector: string): T {
     const element = panel.querySelector<T>(selector);
@@ -150,6 +165,7 @@ function setup(): void {
   const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (changes, areaName) => {
     if (areaName !== 'sync' || !changes[STORAGE_KEY]) return;
     featureStates = (changes[STORAGE_KEY].newValue as FeatureState) || {};
+    syncLauncher();
     api.initAll(featureStates, ctx);
     renderList();
     toast('功能配置已更新');
@@ -173,6 +189,7 @@ function setup(): void {
     const data = await chrome.storage.sync.get({ [STORAGE_KEY]: {} });
     if (disposed) return;
     featureStates = (data[STORAGE_KEY] as FeatureState) || {};
+    syncLauncher();
     api.initAll(featureStates, ctx);
     renderList();
     api.emit('ready', { document });
