@@ -1,0 +1,17 @@
+.ant-menu-horizontal .fc-ext-menu-item > a,
+.ant-menu-horizontal .fc-ext-menu-item .ant-menu-submenu-title {
+  color: rgba(255, 255, 255, .62) !important;
+  font-weight: 400 !important;
+  transition: color .18s ease, font-weight .18s ease;
+}
+
+.ant-menu-horizontal a.fc-ext-menu-item.activeUrl,
+.ant-menu-horizontal .fc-ext-menu-item.ant-menu-submenu-selected .ant-menu-submenu-title {
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+
+.ant-menu-horizontal .fc-ext-menu-item.activeUrl::after,
+.ant-menu-horizontal .fc-ext-menu-item.ant-menu-submenu-selected::after {
+  background: #fff !important;
+}

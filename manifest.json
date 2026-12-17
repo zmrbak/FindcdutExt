@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "FindCDUT 助手",
+  "version": "0.1.0",
+  "description": "面向 findcdut.libsp.cn 统一检索的可扩展浏览器助手，功能持续补充中。",
+  "permissions": ["activeTab", "storage", "scripting"],
+  "host_permissions": ["https://findcdut.libsp.cn/*"],
+  "background": {
+    "service_worker": "background/service-worker.ts"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "FindCDUT 助手"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://findcdut.libsp.cn/*"],
+      "js": ["src/content/index.ts"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}
